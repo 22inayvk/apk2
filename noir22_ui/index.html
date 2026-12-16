@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIR22 — Device Command Center</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/css/noir22.css" />
+</head>
+<body>
+  <div class="desktop-titlebar">
+    <div class="dt-left">
+      <img src="/static/noir22_icon.png" alt="NOIR22" class="dt-icon" />
+      <span class="dt-name">NOIR22 INTEGRATED DESKTOP SUITE</span>
+      <span class="dt-pill">DPAPI HARDWARE VAULT</span>
+      <span class="dt-pill">ZERO-RADIO AIRGAP READY</span>
+    </div>
+    <div class="dt-right">
+      <span class="dt-status" id="desktopEngineBadge">KERNEL: ONLINE</span>
+      <button type="button" class="btn danger-outline dt-exit" id="btnShutdownApp">Exit NOIR22</button>
+    </div>
+  </div>
+  <div class="noir-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-orb"></div>
+        <div>
+          <div class="brand-title">NOIR22</div>
+          <div class="brand-sub">Device Command Center</div>
+        </div>
+      </div>
+
+      <div class="owner-badge" id="ownerBadge">
+        <span class="dot online"></span>
+        <div>
+          <div class="label">Canonical Owner</div>
+          <div class="value" id="ownerIdText">Loading...</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-section="trusted-devices">1. My Trusted Devices</button>
+        <button class="nav-btn" data-section="connect-device">2. Connect New Device</button>
+        <button class="nav-btn" data-section="installation-center">3. Device Installation Center</button>
+        <button class="nav-btn" data-section="owner-verification">4. Owner Identity Verification</button>
+        <button class="nav-btn" data-section="primary-management">5. Primary Device Management</button>
+        <button class="nav-btn" data-section="device-permissions">6. Device Permissions</button>
+        <button class="nav-btn" data-section="security-logs">7. Device Activity &amp; Security Logs</button>
+        <button class="nav-btn" data-section="lost-stolen">8. Lost or Stolen Protection</button>
+        <button class="nav-btn" data-section="remote-revocation">9. Remote Lock &amp; Revocation</button>
+        <button class="nav-btn" data-section="device-sync">10. Device Synchronization</button>
+        <button class="nav-btn" data-section="connected-gadgets">11. Connected Gadget Management</button>
+        <button class="nav-btn" data-section="device-health">12. Device Health &amp; Connection</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="chain-pill" id="auditChainPill">Audit Chain: Verifying...</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">My Trusted Devices</h1>
+          <p class="subtitle">Single canonical owner architecture • Mutual device authentication • Least-privilege sync</p>
+        </div>
+        <div class="kpi-strip" id="kpiStrip"></div>
+      </header>
+
+      <div id="toastBanner" class="toast hidden"></div>
+
+      <!-- SECTION 1: MY TRUSTED DEVICES & TOPOLOGY -->
+      <section class="panel-section active" id="sec-trusted-devices">
+        <div class="holo-card topology-card">
+          <div class="card-head">
+            <h2>Ecosystem Topology — Primary Windows Laptop &amp; Primary Android Mobile</h2>
+            <span class="badge cyan">LIVE ENCRYPTED MESH</span>
+          </div>
+          <svg id="topologySvg" viewBox="0 0 900 260" class="topology-svg"></svg>
+        </div>
+        <div class="card-grid" id="trustedDevicesGrid"></div>
+      </section>
+
+      <!-- SECTION 2: CONNECT NEW DEVICE (5-STEP WORKFLOW) -->
+      <section class="panel-section" id="sec-connect-device">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Install NOIR22 on New Device — 5-Step Secure Enrollment</h2>
+            <span class="badge blue">ZERO IMPLICIT TRUST</span>
+          </div>
+          <div class="welcome-banner">
+            "Welcome to NOIR22. Verify the Owner to Connect This Device."
+          </div>
+          <form id="startEnrollForm" class="form-grid">
+            <label>Device Name <input type="text" id="enrollDeviceName" value="Studio Windows PC" required /></label>
+            <label>Device Type
+              <select id="enrollDeviceType">
+                <option value="windows_pc">Windows PC / Laptop</option>
+                <option value="android_mobile">Android Mobile</option>
+                <option value="android_tablet">Android Tablet</option>
+                <option value="linux_pc">Linux Workstation</option>
+                <option value="macos_pc">macOS Computer</option>
+                <option value="smart_gadget">Smart Device / Gadget</option>
+                <option value="wearable">Wearable Platform</option>
+                <option value="robotics">Robotics Platform</option>
+              </select>
+            </label>
+            <label>Model <input type="text" id="enrollModel" value="Custom x64 Workstation" required /></label>
+            <label>Operating System <input type="text" id="enrollOsName" value="Windows" required /></label>
+            <label>OS Version <input type="text" id="enrollOsVersion" value="11 Pro" required /></label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="enrollCleanupPolicy" />
+              Auto-wipe NOIR22 encrypted data on unauthorized lockout
+            </label>
+            <button type="submit" class="btn primary">Step 1 &amp; 2: Create Isolated Install &amp; Pairing Challenge</button>
+          </form>
+
+          <div id="enrollmentWorkspace" class="enroll-workspace hidden">
+            <div class="qr-box">
+              <div id="qrSvgHost"></div>
+              <div class="pairing-meta">
+                <div><strong>Challenge ID:</strong> <span id="chIdLabel"></span></div>
+                <div><strong>One-Time Pairing Code:</strong> <code class="code-pill" id="chCodeLabel"></code></div>
+                <div><strong>Status:</strong> <span class="badge cyan" id="chStatusLabel"></span></div>
+                <div><strong>Factors Passed:</strong> <span id="chFactorsLabel">None</span></div>
+              </div>
+            </div>
+
+            <div class="mfa-box">
+              <h3>Step 3: Multi-Factor Owner Verification</h3>
+              <div class="mfa-row">
+                <input type="password" id="enrollPasswordInput" placeholder="Owner password (default demo: Noir22#PrimaryOwner!)" />
+                <button type="button" class="btn" id="btnVerifyPassword">Verify Password</button>
+              </div>
+              <div class="mfa-actions">
+                <button type="button" class="btn" id="btnVerifyVoiceLive">Voice Check (Live Owner)</button>
+                <button type="button" class="btn danger-outline" id="btnVerifyVoiceSpoof">Test Prerecorded Voice Spoof</button>
+                <button type="button" class="btn" id="btnVerifyFaceLive">Face Check (Live Camera)</button>
+                <button type="button" class="btn danger-outline" id="btnVerifyFaceSpoof">Test Photo Face Spoof</button>
+                <button type="button" class="btn" id="btnPrimaryApprove">Approve from Primary Laptop</button>
+                <button type="button" class="btn danger" id="btnPrimaryReject">Reject from Primary Laptop</button>
+                <button type="button" class="btn" id="btnDisconnectPairing">Simulate Disconnect</button>
+              </div>
+              <div class="finalize-row">
+                <button type="button" class="btn primary" id="btnFinalizeEnroll">Step 4: Confirm Owner Match &amp; Connect Device</button>
+              </div>
+              <pre id="enrollLog" class="mini-console"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Zero-Radio Air-Gapped Offline Pairing (PC ↔ Android)</h2>
+            <span class="badge cyan">NO WI-FI • NO BLUETOOTH • NO INTERNET</span>
+          </div>
+          <p class="muted">
+            Connect PC and Mobile completely offline without Wi-Fi, Bluetooth, or cloud relays using
+            <strong>Bidirectional Optical QR (Screen ↔ Camera)</strong>, <strong>Acoustic FSK Chirp (Speaker ↔ Mic)</strong>,
+            and <strong>Encrypted USB-C Offline Capsules</strong>.
+          </p>
+          <div class="mfa-actions">
+            <button type="button" class="btn primary" id="btnAirgapOffer">1. Generate Air-Gap Offer QR (Laptop Screen)</button>
+            <button type="button" class="btn" id="btnAirgapRespond">2. Mobile Scan &amp; Sign Response QR</button>
+            <button type="button" class="btn" id="btnAirgapComplete">3. Laptop Verify Response &amp; Derive Key</button>
+            <button type="button" class="btn" id="btnAcousticChirp">Play &amp; Verify Acoustic FSK Chirp</button>
+            <button type="button" class="btn" id="btnExportCapsule">Export Offline USB Capsule</button>
+          </div>
+          <div class="enroll-workspace" id="airgapWorkspace">
+            <div class="qr-box">
+              <div id="airgapOfferSvg" class="muted">Offer QR appears here</div>
+              <div id="airgapRespSvg" class="muted">Mobile Response QR appears here</div>
+              <audio id="acousticPlayer" controls class="hidden" style="width:100%;margin-top:8px;"></audio>
+            </div>
+            <div>
+              <div class="detail-kv" id="airgapStatusGrid">
+                <div class="kv-box"><div class="k">Wi-Fi / Bluetooth Used</div><div class="v">FALSE (100% Air-Gapped)</div></div>
+                <div class="kv-box"><div class="k">SAS Visual Verification</div><div class="v" id="airgapSasLabel">Pending</div></div>
+              </div>
+              <pre id="airgapLog" class="mini-console" style="margin-top:10px;"></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: DEVICE INSTALLATION CENTER -->
+      <section class="panel-section" id="sec-installation-center">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Universal Device Installation Center</h2>
+            <span class="badge cyan">SIGNED PACKAGES ONLY</span>
+          </div>
+          <div class="compat-bar">
+            <input type="text" id="compatOs" value="Windows 11" placeholder="Target OS" />
+            <input type="number" id="compatRam" value="16" placeholder="RAM GB" />
+            <input type="number" id="compatStorage" value="64" placeholder="Free GB" />
+            <button class="btn" id="btnCheckCompat">Check Compatibility</button>
+            <button class="btn primary" id="btnUpgradeVer">Upgrade Ecosystem to v2.3.0 (Preserve Owner)</button>
+          </div>
+          <div id="compatResult" class="mini-banner hidden"></div>
+          <div class="card-grid" id="installerCatalogGrid"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: OWNER IDENTITY VERIFICATION -->
+      <section class="panel-section" id="sec-owner-verification">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Canonical Owner Identity &amp; Recovery Credentials</h2>
+            <span class="badge cyan">SINGLE ROOT AUTHORITY</span>
+          </div>
+          <div id="ownerDetailBox" class="detail-kv"></div>
+          <div class="mfa-actions">
+            <button class="btn primary" id="btnGenRecovery">Generate New Owner Recovery Key</button>
+          </div>
+          <div id="recoveryOutput" class="mini-banner hidden"></div>
+          <div class="mfa-row" style="margin-top:12px;">
+            <input type="text" id="recoverKeyInput" placeholder="Enter NOIR22-XXXX-... recovery key" />
+            <button class="btn" id="btnTestRecover">Recover Owner Access</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PRIMARY DEVICE MANAGEMENT -->
+      <section class="panel-section" id="sec-primary-management">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Primary Trusted Devices &amp; Pending Enrollment Queue</h2>
+            <span class="badge blue">LEVEL 3 — PRIMARY</span>
+          </div>
+          <div class="card-grid" id="primaryDevicesGrid"></div>
+          <h3 style="margin-top:18px;">Enrollment Requests</h3>
+          <div id="enrollmentQueueList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: DEVICE PERMISSIONS -->
+      <section class="panel-section" id="sec-device-permissions">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Least-Privilege Device Permission Matrix</h2>
+            <span class="badge cyan">OWNER AUTHORIZED</span>
+          </div>
+          <div id="permissionsMatrix"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: ACTIVITY & SECURITY LOGS -->
+      <section class="panel-section" id="sec-security-logs">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Auditable Hash-Chained Security Logs</h2>
+            <span class="badge cyan" id="logIntegrityBadge">CHAIN VERIFIED</span>
+          </div>
+          <div class="table-wrap">
+            <table class="noir-table">
+              <thead>
+                <tr><th>#</th><th>Time</th><th>Category</th><th>Action</th><th>Actor</th><th>Target</th><th>Outcome</th></tr>
+              </thead>
+              <tbody id="auditTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: LOST OR STOLEN PROTECTION -->
+      <section class="panel-section" id="sec-lost-stolen">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Lost or Stolen Device Protection</h2>
+            <span class="badge danger">OFFLINE-SAFE REVOCATION</span>
+          </div>
+          <p class="muted">Offline revocations are stored in the signed CRL and enforced on reconnect; NOIR22 never claims an offline device is already wiped before it reconnects.</p>
+          <div id="lostStolenList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: REMOTE LOCK & ACCESS REVOCATION -->
+      <section class="panel-section" id="sec-remote-revocation">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Revocation History, CRL &amp; Reconnect Enforcement</h2>
+            <span class="badge danger">ZERO CREDENTIAL REUSE</span>
+          </div>
+          <div id="revocationHistoryList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: DEVICE SYNCHRONIZATION -->
+      <section class="panel-section" id="sec-device-sync">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Encrypted Memory, Voice Handoff &amp; Sync Queue</h2>
+            <span class="badge cyan">AES-256-GCM + X25519</span>
+          </div>
+          <div class="mfa-row">
+            <input type="text" id="syncMemTitle" placeholder="Memory title" value="Active Task Context" />
+            <input type="text" id="syncMemContent" placeholder="Encrypted memory payload" value="Continue research briefing on Primary Android Mobile" />
+            <button class="btn primary" id="btnAddMemory">Encrypt &amp; Save Memory</button>
+            <button class="btn" id="btnVoiceHandoff">Handoff Voice Laptop → Mobile</button>
+          </div>
+          <div id="syncOverviewBox" class="detail-kv" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 11: CONNECTED GADGET MANAGEMENT -->
+      <section class="panel-section" id="sec-connected-gadgets">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Modular Platforms, Smart Gadgets, Wearables &amp; Robotics</h2>
+            <span class="badge blue">EXTENSIBLE ADAPTERS</span>
+          </div>
+          <div class="mfa-row">
+            <input type="text" id="lanCandId" placeholder="Candidate ID" value="gadget-desk-hub-01" />
+            <input type="text" id="lanCandName" placeholder="Candidate Name" value="NOIR22 Desk Hub" />
+            <button class="btn" id="btnRegisterLanCand">Discover LAN Peer (Remains Untrusted)</button>
+          </div>
+          <div id="adaptersGrid" class="card-grid" style="margin-top:14px;"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 12: DEVICE HEALTH & CONNECTION STATUS -->
+      <section class="panel-section" id="sec-device-health">
+        <div class="holo-card">
+          <div class="card-head">
+            <h2>Device Health, Telemetry &amp; Active Sessions</h2>
+            <span class="badge cyan">LIVE TELEMETRY</span>
+          </div>
+          <div id="healthGrid" class="card-grid"></div>
+          <h3 style="margin-top:18px;">Active Mutually Authenticated Sessions</h3>
+          <div id="activeSessionsList" class="stack-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- DETAILED DEVICE PANEL DRAWER -->
+    <aside class="device-drawer hidden" id="deviceDrawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">Device Details</h2>
+        <button class="btn" id="closeDrawerBtn">Close</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+  </div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

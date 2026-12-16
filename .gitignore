@@ -1,0 +1,10 @@
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+packages/*.zip
+packages/*.json
+android_client/.gradle/
+android_client/build/
+android_client/app/build/
+.DS_Store
